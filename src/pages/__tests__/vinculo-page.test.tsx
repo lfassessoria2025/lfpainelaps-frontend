@@ -111,4 +111,19 @@ describe("VinculoPage", () => {
     expect(service.fechamento).toHaveBeenCalledWith(3, expect.any(AbortSignal));
     expect(service.list).not.toHaveBeenCalled();
   });
+
+  it("libera o resumo enquanto a lista nominal ainda carrega", async () => {
+    let liberarNominal: (valor: VinculoNominalOut[]) => void = () => undefined;
+    service.nominal.mockImplementationOnce(
+      () => new Promise((resolve) => { liberarNominal = resolve; }),
+    );
+
+    render(<VinculoPage />);
+
+    expect(await screen.findByText("ESF Centro")).toBeInTheDocument();
+    expect(screen.getByText("Lista nominal de acompanhamento")).toBeInTheDocument();
+
+    liberarNominal([NOMINAL]);
+    expect(await screen.findByText("Pessoa acompanhada")).toBeInTheDocument();
+  });
 });

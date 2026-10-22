@@ -67,6 +67,7 @@ export function VinculoPage() {
     import("@/lib/api-types").SerieHistoricaPontoOut[] | null
   >(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [erroNominal, setErroNominal] = useState<string | null>(null);
   const [proibido, setProibido] = useState(false);
   const [exportando, setExportando] = useState(false);
   const [exportandoNominal, setExportandoNominal] = useState(false);
@@ -97,34 +98,58 @@ export function VinculoPage() {
     setFechamento(null);
     setHistorico(null);
     setErro(null);
+    setErroNominal(null);
     setProibido(false);
     setEquipeFiltro("todas");
-    Promise.all([
-      vinculoService.fechamento(prefeituraId, controller.signal),
-      vinculoService.nominal(prefeituraId, controller.signal),
-      analyticsService.historico("V1", prefeituraId, controller.signal, true),
-    ])
-      .then(([resumo, listaNominal, serie]) => {
-        if (controller.signal.aborted || numeroRequisicao !== requisicaoAtual.current) return;
-        setLinhas(resumo.equipes);
-        setNominal(listaNominal);
-        setFechamento(resumo);
-        setHistorico(serie);
-      })
-      .catch((falha: unknown) => {
+    const lidarComFalha = (falha: unknown, nominal = false) => {
         if (falha instanceof DOMException && falha.name === "AbortError")
           return;
         if (controller.signal.aborted || numeroRequisicao !== requisicaoAtual.current)
           return;
         if (falha instanceof ApiError && falha.status === 403)
           setProibido(true);
+        else if (nominal)
+          setErroNominal(
+            falha instanceof ApiError
+              ? falha.detail
+              : "Não foi possível carregar a lista nominal.",
+          );
         else
           setErro(
             falha instanceof ApiError
               ? falha.detail
               : "Não foi possível carregar o indicador V1.",
           );
-      });
+      };
+
+    // O resumo deve liberar a tela mesmo quando a lista nominal for grande.
+    // Jeriquara pode retornar milhares de pessoas; manter tudo em um Promise.all
+    // fazia a página inteira permanecer no skeleton até o JSON nominal terminar.
+    vinculoService
+      .fechamento(prefeituraId, controller.signal)
+      .then((resumo) => {
+        if (controller.signal.aborted || numeroRequisicao !== requisicaoAtual.current) return;
+        setLinhas(resumo.equipes);
+        setFechamento(resumo);
+      })
+      .catch((falha: unknown) => lidarComFalha(falha));
+
+    analyticsService
+      .historico("V1", prefeituraId, controller.signal, true)
+      .then((serie) => {
+        if (controller.signal.aborted || numeroRequisicao !== requisicaoAtual.current) return;
+        setHistorico(serie);
+      })
+      .catch((falha: unknown) => lidarComFalha(falha));
+
+    vinculoService
+      .nominal(prefeituraId, controller.signal)
+      .then((listaNominal) => {
+        if (controller.signal.aborted || numeroRequisicao !== requisicaoAtual.current) return;
+        setNominal(listaNominal);
+      })
+      .catch((falha: unknown) => lidarComFalha(falha, true));
+
     return () => controller.abort();
   }, [prefeituraId]);
   useEffect(() => {
@@ -508,6 +533,10 @@ export function VinculoPage() {
             </CardHeader>
             {nominal === null ? (
               <Skeleton className="m-4 h-40" />
+            ) : erroNominal ? (
+              <p role="alert" className="px-4 py-4 text-sm text-destructive">
+                {erroNominal}
+              </p>
             ) : nominalVisivel.length === 0 ? (
               <Empty className="border-0">
                 <EmptyHeader>
