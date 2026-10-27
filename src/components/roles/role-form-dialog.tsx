@@ -56,7 +56,11 @@ export function RoleFormDialog({ open, onOpenChange, role, onSubmit }: RoleFormD
     void permissionsService
       .catalog()
       .then((result) => setCatalog(result.permissions))
-      .catch(() => setCatalog(Object.keys(PERMISSION_LABELS) as Permission[]));
+      .catch(() => setCatalog(
+        (Object.keys(PERMISSION_LABELS) as Permission[]).filter(
+          (permission) => permission !== "relatorio.emulti.visualizar",
+        ),
+      ));
   }, [open, role]);
 
   function togglePermission(permission: Permission, checked: boolean) {

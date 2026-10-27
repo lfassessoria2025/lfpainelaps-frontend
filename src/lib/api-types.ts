@@ -86,6 +86,8 @@ export type Permission =
   | "relatorio.hipertensao.visualizar"
   | "relatorio.saude_bucal.visualizar"
   | "relatorio.emulti.visualizar"
+  | "relatorio.emulti.m1.visualizar"
+  | "relatorio.emulti.m2.visualizar"
   | "relatorio.c1.visualizar"
   | "relatorio.vinculo.visualizar"
   | "dump.upload"

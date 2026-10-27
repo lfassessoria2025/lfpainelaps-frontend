@@ -40,7 +40,7 @@ export const INDICATOR_SHORTCUTS: NavigationShortcut[] = [
   { to: "/diabetes", title: "Diabetes", description: "Acompanhe consultas, exames e cuidado completo.", icon: Activity, permission: "relatorio.diabetes.visualizar" },
   { to: "/hipertensao", title: "Hipertensão", description: "Veja pressão, consultas e acompanhamento.", icon: HeartPulse, permission: "relatorio.hipertensao.visualizar" },
   { to: "/saude-bucal", title: "Saúde bucal", description: "Monitore produção, prevenção e equipes.", icon: Smile, permission: "relatorio.saude_bucal.visualizar" },
-  { to: "/emulti", title: "eMulti", description: "Consulte ações e atendimentos compartilhados.", icon: UsersRound, permission: "relatorio.emulti.visualizar" },
+  { to: "/emulti", title: "eMulti", description: "Consulte ações e atendimentos compartilhados.", icon: UsersRound, permission: ["relatorio.emulti.m1.visualizar", "relatorio.emulti.m2.visualizar"] },
   { to: "/mais-acesso", title: "Mais acesso APS", description: "Analise demanda programada e atendimentos.", icon: CalendarCheck, permission: "relatorio.c1.visualizar" },
   { to: "/vinculo", title: "Vínculo e acompanhamento", description: "Acompanhe cadastro, vínculo e vulnerabilidades.", icon: Link2, permission: "relatorio.vinculo.visualizar" },
 ];
