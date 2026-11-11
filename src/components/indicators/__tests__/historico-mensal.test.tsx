@@ -53,4 +53,25 @@ describe("HistoricoMensal", () => {
     expect(screen.getAllByText("Equipe A").length).toBeGreaterThan(0);
     expect(screen.queryByText("Equipe B")).not.toBeInTheDocument();
   });
+
+  it("mostra a classificação enviada pela API quando o indicador tem faixas", () => {
+    render(
+      <HistoricoMensal
+        pontos={[
+          { ...ponto("2026-09-01"), valor_total: 74.5, classificacao: "regular" },
+          { ...ponto("2026-10-01"), valor_total: 34.77, classificacao: "bom" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Classificação" })).toBeInTheDocument();
+    expect(screen.getByText("Regular")).toBeInTheDocument();
+    expect(screen.getByText("Bom")).toBeInTheDocument();
+  });
+
+  it("não cria coluna de classificação para indicadores sem faixas", () => {
+    render(<HistoricoMensal pontos={[ponto("2026-10-01")]} />);
+
+    expect(screen.queryByRole("columnheader", { name: "Classificação" })).not.toBeInTheDocument();
+  });
 });

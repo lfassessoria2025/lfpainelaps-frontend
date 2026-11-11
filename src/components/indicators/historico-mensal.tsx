@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import type { SerieHistoricaPontoOut } from "@/lib/api-types";
 import { formatarValorAnalytics } from "@/lib/analytics-chart-data";
+import { ROTULO_CLASSIFICACAO } from "@/lib/classificacao-indicador";
 
 /**
  * O backend serializa `datetime` como ISO completo (ex.:
@@ -187,6 +188,7 @@ export function HistoricoMensal({
           : 0;
     return formatarValorAnalytics(valor, resumo.unidade);
   };
+  const temClassificacao = pontos.some((ponto) => ponto.classificacao);
   const rotuloCompetencia = (valor: string) => {
     const data = parseDataReferencia(`${valor}-01`);
     return data
@@ -288,6 +290,11 @@ export function HistoricoMensal({
                   <th className="px-4 py-3 text-right font-medium">
                     Resultado
                   </th>
+                  {temClassificacao ? (
+                    <th className="px-4 py-3 text-left font-medium">
+                      Classificação
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
@@ -323,6 +330,13 @@ export function HistoricoMensal({
                       <td className="px-4 py-3 text-right font-medium tabular-nums">
                         {resultado(ponto)}
                       </td>
+                      {temClassificacao ? (
+                        <td className="px-4 py-3">
+                          {ponto.classificacao
+                            ? ROTULO_CLASSIFICACAO[ponto.classificacao]
+                            : "—"}
+                        </td>
+                      ) : null}
                     </tr>
                   );
                 })}

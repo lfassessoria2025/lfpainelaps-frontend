@@ -1082,6 +1082,7 @@ export interface MaisAcessoC1Out {
   numerador: number;
   denominador: number;
   percentual: number;
+  classificacao: "otimo" | "bom" | "suficiente" | "regular";
   created_at: string;
 }
 
@@ -1144,6 +1145,8 @@ export interface SerieHistoricaPontoOut {
   praticas: MetricaPraticaOut[];
   unidade?: "percentual" | "media" | "contagem" | "pontuacao" | "misto";
   valor_total?: number | null;
+  /** Faixa da nota técnica; hoje enviada apenas no C1. */
+  classificacao?: "otimo" | "bom" | "suficiente" | "regular" | null;
 }
 
 export type TipoParametroIndicador = "booleano" | "contagem";

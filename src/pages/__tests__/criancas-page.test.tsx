@@ -213,7 +213,7 @@ describe("CriancasPage", () => {
 
     const pendentes = await screen.findAllByText("Pendente");
     expect(pendentes.length).toBeGreaterThanOrEqual(1);
-    expect(pendentes[0]).toHaveClass("bg-sky-500/15");
+    expect(pendentes[0]).toHaveClass("bg-red-500/15");
     expect(pendentes[0]).toHaveAttribute(
       "title",
       expect.stringContaining("janela continua aberta"),

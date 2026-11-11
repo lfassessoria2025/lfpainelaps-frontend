@@ -41,13 +41,8 @@ import { ApiError } from "@/lib/http";
 import { maisAcessoService } from "@/services/mais-acesso";
 import { analyticsService } from "@/services/analytics";
 import { prefeiturasService } from "@/services/prefeituras";
+import { ROTULO_CLASSIFICACAO } from "@/lib/classificacao-indicador";
 
-const classificacoes = {
-  otimo: "Ótimo",
-  bom: "Bom",
-  suficiente: "Suficiente",
-  regular: "Regular",
-} as const;
 const data = (valor: string | null) =>
   valor ? new Date(`${valor}T00:00:00`).toLocaleDateString("pt-BR") : "—";
 const numero = (valor: number | null | undefined) =>
@@ -167,6 +162,12 @@ export function MaisAcessoPage() {
                 0,
               )
             : 0,
+          // A faixa de uma equipe é a da própria equipe, calculada pela API;
+          // nunca a do município inteiro.
+          classificacao:
+            linhasVisiveis.length === 1
+              ? linhasVisiveis[0].classificacao
+              : fechamento.classificacao,
           equipes: linhasVisiveis,
         }
       : fechamento;
@@ -349,7 +350,7 @@ export function MaisAcessoPage() {
               </CardHeader>
               <CardContent>
                 <strong className="text-2xl">
-                  {classificacoes[fechamentoVisivel.classificacao]}
+                  {ROTULO_CLASSIFICACAO[fechamentoVisivel.classificacao]}
                 </strong>
                 <p className="text-xs text-muted-foreground">
                   competência mensal
@@ -372,6 +373,7 @@ export function MaisAcessoPage() {
                     <TableHead>Programada</TableHead>
                     <TableHead>Total</TableHead>
                     <TableHead>Resultado</TableHead>
+                    <TableHead>Classificação</TableHead>
                     <TableHead>Referência</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -389,6 +391,9 @@ export function MaisAcessoPage() {
                           maximumFractionDigits: 2,
                         })}
                         %
+                      </TableCell>
+                      <TableCell>
+                        {ROTULO_CLASSIFICACAO[item.classificacao]}
                       </TableCell>
                       <TableCell>{data(item.data_referencia)}</TableCell>
                     </TableRow>
