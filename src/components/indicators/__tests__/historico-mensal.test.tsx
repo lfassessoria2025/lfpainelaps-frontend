@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { HistoricoMensal } from "@/components/indicators/historico-mensal";
 import type { SerieHistoricaPontoOut } from "@/lib/api-types";
 
@@ -88,6 +89,25 @@ describe("HistoricoMensal", () => {
 
     const resumo = screen.getByText(/Acumulado ·/).closest("tr") as HTMLElement;
     expect(resumo).toHaveTextContent("Bom");
+  });
+
+  it("com um único mês filtrado, o resumo usa a faixa daquele mês", async () => {
+    const user = userEvent.setup();
+    render(
+      <HistoricoMensal
+        pontos={[
+          { ...ponto("2026-09-01"), classificacao: "regular", classificacao_quadrimestre: "bom" },
+          { ...ponto("2026-10-01"), classificacao: "suficiente", classificacao_quadrimestre: "bom" },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Filtrar histórico por mês" }));
+    await user.click(await screen.findByRole("option", { name: "setembro de 2026" }));
+
+    const resumo = screen.getByText(/Acumulado ·/).closest("tr") as HTMLElement;
+    expect(resumo).toHaveTextContent("Regular");
+    expect(resumo).not.toHaveTextContent("Bom");
   });
 });
 
