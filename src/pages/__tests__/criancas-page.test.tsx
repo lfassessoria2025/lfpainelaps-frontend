@@ -254,6 +254,23 @@ describe("CriancasPage", () => {
 
     const marcadores = await screen.findAllByText("eAP");
     expect(marcadores[0]).toHaveAttribute("title", expect.stringMatching(/tipo 76/i));
+    // Prática concluída aparece em azul.
+    expect(marcadores[0]).toHaveClass("bg-sky-500/15");
+  });
+
+  it("mostra 0/9 consultas em vermelho enquanto a janela está aberta", async () => {
+    service.list.mockResolvedValue([
+      {
+        ...CRIANCA,
+        pratica_b_consultas_puericultura: 0,
+        situacao_praticas: { ...CRIANCA.situacao_praticas, B: "pendente" },
+      },
+    ]);
+
+    render(<CriancasPage />);
+
+    const marcador = (await screen.findAllByText("0/9"))[0];
+    expect(marcador).toHaveClass("bg-red-500/15");
   });
 
   it("compara equipes e aplica a equipe escolhida à lista", async () => {

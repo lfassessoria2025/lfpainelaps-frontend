@@ -1150,6 +1150,8 @@ export interface SerieHistoricaPontoOut {
   valor_total?: number | null;
   /** Faixa da nota técnica; hoje enviada apenas no C1. */
   classificacao?: ClassificacaoIndicador | null;
+  /** Faixa do acumulado da equipe no quadrimestre; hoje enviada apenas no C1. */
+  classificacao_quadrimestre?: ClassificacaoIndicador | null;
 }
 
 export type TipoParametroIndicador = "booleano" | "contagem";

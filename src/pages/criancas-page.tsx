@@ -74,7 +74,8 @@ const PRATICAS: ReadonlyArray<{ codigo: Pratica; rotulo: string }> = [
 ];
 
 const STATUS_CLASS: Record<Status, string> = {
-  completa: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+  // Meta atingida em azul, a pedido da cliente; vermelho fica para o que falta.
+  completa: "bg-sky-500/15 text-sky-700 dark:text-sky-400",
   parcial: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
   // Nada registrado ainda: vermelho, para a busca ativa enxergar de imediato.
   pendente: "bg-red-500/15 text-red-700 dark:text-red-400",

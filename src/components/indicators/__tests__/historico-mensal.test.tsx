@@ -64,7 +64,8 @@ describe("HistoricoMensal", () => {
       />,
     );
 
-    expect(screen.getByRole("columnheader", { name: "Classificação" })).toBeInTheDocument();
+    // Uma coluna nos meses e outra no resumo acumulado.
+    expect(screen.getAllByRole("columnheader", { name: "Classificação" })).toHaveLength(2);
     expect(screen.getByText("Regular")).toBeInTheDocument();
     expect(screen.getByText("Bom")).toBeInTheDocument();
   });
@@ -74,4 +75,19 @@ describe("HistoricoMensal", () => {
 
     expect(screen.queryByRole("columnheader", { name: "Classificação" })).not.toBeInTheDocument();
   });
+
+  it("mostra a faixa acumulada do quadrimestre no resumo", () => {
+    render(
+      <HistoricoMensal
+        pontos={[
+          { ...ponto("2026-09-01"), classificacao: "regular", classificacao_quadrimestre: "bom" },
+          { ...ponto("2026-10-01"), classificacao: "suficiente", classificacao_quadrimestre: "bom" },
+        ]}
+      />,
+    );
+
+    const resumo = screen.getByText(/Acumulado ·/).closest("tr") as HTMLElement;
+    expect(resumo).toHaveTextContent("Bom");
+  });
 });
+

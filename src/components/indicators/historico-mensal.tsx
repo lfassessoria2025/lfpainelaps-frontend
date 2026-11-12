@@ -156,15 +156,28 @@ export function HistoricoMensal({
           numerador: 0,
           denominador: 0,
           unidade: ponto.unidade ?? "percentual",
+          pontos: [] as SerieHistoricaPontoOut[],
         };
+        atual.pontos.push(ponto);
         const valores = contagens(ponto);
         atual.numerador += valores.numerador;
         atual.denominador += valores.denominador;
         mapa.set(chave, atual);
         return mapa;
-      }, new Map<string, { equipe_nome?: string | null; equipe_ine?: string | null; trimestre: string; data: Date; numerador: number; denominador: number; unidade: NonNullable<SerieHistoricaPontoOut["unidade"]> }>())
+      }, new Map<string, { equipe_nome?: string | null; equipe_ine?: string | null; trimestre: string; data: Date; numerador: number; denominador: number; unidade: NonNullable<SerieHistoricaPontoOut["unidade"]>; pontos: SerieHistoricaPontoOut[] }>())
       .values(),
   ].sort((a, b) => b.data.getTime() - a.data.getTime());
+  // A faixa vem da API. Com todos os meses, vale a do acumulado do
+  // quadrimestre; com um único mês filtrado, o resumo é aquele mês.
+  const classificacaoResumo = (resumo: (typeof resumos)[number]) => {
+    const faixa =
+      competenciaFiltro === "todas"
+        ? resumo.pontos[0]?.classificacao_quadrimestre
+        : resumo.pontos.length === 1
+          ? resumo.pontos[0].classificacao
+          : null;
+    return faixa ? ROTULO_CLASSIFICACAO[faixa] : "—";
+  };
   const resultadoResumo = (resumo: (typeof resumos)[number]) => {
     if (resumo.unidade === "pontuacao") {
       const total = ordenados
@@ -188,7 +201,9 @@ export function HistoricoMensal({
           : 0;
     return formatarValorAnalytics(valor, resumo.unidade);
   };
-  const temClassificacao = pontos.some((ponto) => ponto.classificacao);
+  const temClassificacao = pontos.some(
+    (ponto) => ponto.classificacao || ponto.classificacao_quadrimestre,
+  );
   const rotuloCompetencia = (valor: string) => {
     const data = parseDataReferencia(`${valor}-01`);
     return data
@@ -369,6 +384,11 @@ export function HistoricoMensal({
                     <th className="px-4 py-3 text-right font-medium">
                       Resultado
                     </th>
+                    {temClassificacao ? (
+                      <th className="px-4 py-3 text-left font-medium">
+                        Classificação
+                      </th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -399,6 +419,11 @@ export function HistoricoMensal({
                       <td className="px-4 py-3 text-right font-medium tabular-nums">
                         {resultadoResumo(resumo)}
                       </td>
+                      {temClassificacao ? (
+                        <td className="px-4 py-3">
+                          {classificacaoResumo(resumo)}
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>
