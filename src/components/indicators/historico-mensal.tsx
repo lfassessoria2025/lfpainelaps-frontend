@@ -164,14 +164,18 @@ export function HistoricoMensal({
           denominador: 0,
           unidade: ponto.unidade ?? "percentual",
           pontos: [] as SerieHistoricaPontoOut[],
+          fixado: false,
         };
         atual.pontos.push(ponto);
         const valores = contagens(ponto);
         if (janelaMovelMeses) {
-          // Os pontos chegam do mais novo para o mais antigo: vale o primeiro.
-          if (atual.pontos.length === 1) {
+          // Os pontos chegam do mais novo para o mais antigo: vale o primeiro
+          // com dado real. Meses ainda sem importação vêm como ponto sintético
+          // (importacao_id 0, tudo zerado) e não podem virar o "último mês".
+          if (!atual.fixado && ponto.importacao_id !== 0) {
             atual.numerador = valores.numerador;
             atual.denominador = valores.denominador;
+            atual.fixado = true;
           }
         } else {
           atual.numerador += valores.numerador;
@@ -179,7 +183,7 @@ export function HistoricoMensal({
         }
         mapa.set(chave, atual);
         return mapa;
-      }, new Map<string, { equipe_nome?: string | null; equipe_ine?: string | null; trimestre: string; data: Date; numerador: number; denominador: number; unidade: NonNullable<SerieHistoricaPontoOut["unidade"]>; pontos: SerieHistoricaPontoOut[] }>())
+      }, new Map<string, { equipe_nome?: string | null; equipe_ine?: string | null; trimestre: string; data: Date; numerador: number; denominador: number; unidade: NonNullable<SerieHistoricaPontoOut["unidade"]>; pontos: SerieHistoricaPontoOut[]; fixado: boolean }>())
       .values(),
   ].sort((a, b) => b.data.getTime() - a.data.getTime());
   // A faixa vem da API. Com todos os meses, vale a do acumulado do
@@ -240,7 +244,7 @@ export function HistoricoMensal({
             </CardTitle>
             <p className="text-xs text-muted-foreground">
               {janelaMovelMeses
-                ? `Cada mês mostra o resultado dos últimos ${janelaMovelMeses} meses até ele, como no SISAB, com o resultado do quadrimestre no último mês.`
+                ? `Cada mês mostra o resultado dos últimos ${janelaMovelMeses} meses até ele (a mesma janela do SISAB), com o resultado do quadrimestre no último mês.`
                 : "Valores separados por equipe e competência, com resumo acumulado do quadrimestre."}
             </p>
           </div>

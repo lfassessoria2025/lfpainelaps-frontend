@@ -164,5 +164,32 @@ describe("HistoricoMensal", () => {
     expect(screen.getByText(/últimos 4 meses até ele/)).toBeInTheDocument();
     expect(screen.queryByText(/Numerador acumulado/)).not.toBeInTheDocument();
   });
+
+  it("com janela móvel, meses futuros sem importação (zerados) não viram o último mês", () => {
+    const sintetico = (data: string): SerieHistoricaPontoOut => ({
+      ...pontoComContagem(data, 0, 1),
+      importacao_id: 0,
+      total_gestantes: 0,
+      valor_total: 0,
+      praticas: [
+        { pratica: "M2", titulo: "Indicador", total_gestantes: 0, total_cumprida: 0, percentual_cumprido: 0 },
+      ],
+    });
+    render(
+      <HistoricoMensal
+        pontos={[
+          pontoComContagem("2026-09-01", 552, 103),
+          sintetico("2026-10-01"),
+          sintetico("2026-11-01"),
+          sintetico("2026-12-01"),
+        ]}
+        janelaMovelMeses={4}
+      />,
+    );
+
+    const resumo = screen.getByText(/Último mês ·/).closest("tr") as HTMLElement;
+    expect(resumo).toHaveTextContent("552");
+    expect(resumo).toHaveTextContent("103");
+  });
 });
 

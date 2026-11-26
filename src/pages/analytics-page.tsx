@@ -229,16 +229,23 @@ export function AnalyticsPage() {
   const totalGestantes = dadosExibidos?.reduce((soma, item) => soma + item.total_gestantes, 0) ?? 0;
   const totalCumpridas = dadosExibidos?.reduce((soma, item) => soma + item.praticas.reduce((subtotal, pratica) => subtotal + pratica.total_cumprida, 0), 0) ?? 0;
   const totalOcorrencias = dadosExibidos?.reduce((soma, item) => soma + item.praticas.reduce((subtotal, pratica) => subtotal + pratica.total_gestantes, 0), 0) ?? 0;
-  const percentualGeral = totalOcorrencias > 0 ? Math.round((totalCumpridas / totalOcorrencias) * 1000) / 10 : null;
   const valorTotal = dadosExibidos && dadosExibidos.length > 0
     ? dadosExibidos.reduce((soma, item) => soma + (item.valor_total ?? 0), 0) / dadosExibidos.length
     : null;
+  // M1/M2: cada período é uma janela móvel de 4 meses. Somar períodos contaria os
+  // mesmos atendimentos mais de uma vez, então o geral é a média dos períodos.
+  const janelaMovel = compararPor === "periodo" && ["m1", "m2"].includes(indicador?.codigo ?? "");
+  const percentualGeral = janelaMovel
+    ? valorTotal === null ? null : Math.round(valorTotal * 10) / 10
+    : totalOcorrencias > 0 ? Math.round((totalCumpridas / totalOcorrencias) * 1000) / 10 : null;
   const resultadoGeral = unidadeAnalytics === "percentual"
     ? percentualGeral === null ? "—" : `${percentualGeral.toLocaleString("pt-BR")} %`
     : formatarValorAnalytics(valorTotal ?? (dadosExibidos?.[0]?.praticas[0]?.valor ?? null), unidadeAnalytics);
-  const resultadoDescricao = unidadeAnalytics === "percentual"
-    ? `${totalCumpridas.toLocaleString("pt-BR")} de ${totalOcorrencias.toLocaleString("pt-BR")} ocorrências`
-    : "Resultado agregado do recorte";
+  const resultadoDescricao = janelaMovel
+    ? "Média dos períodos selecionados (cada um é uma janela de 4 meses)"
+    : unidadeAnalytics === "percentual"
+      ? `${totalCumpridas.toLocaleString("pt-BR")} de ${totalOcorrencias.toLocaleString("pt-BR")} ocorrências`
+      : "Resultado agregado do recorte";
 
   return <div className="flex flex-col gap-6">
     <PageHeader title="Analytics" description="Explore, compare e detalhe os indicadores de saúde disponíveis." />
