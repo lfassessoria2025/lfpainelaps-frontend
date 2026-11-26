@@ -63,6 +63,12 @@ interface HistoricoMensalProps {
   equipeFiltro?: string;
   onEquipeFiltroChange?: (valor: string) => void;
   mostrarFiltroEquipe?: boolean;
+  /**
+   * Quando informado, cada mês é o resultado dos últimos N meses até ele (como
+   * o SISAB faz no M1/M2). Janelas se sobrepõem, então o resumo do quadrimestre
+   * mostra o último mês em vez de somar.
+   */
+  janelaMovelMeses?: number;
 }
 
 export function HistoricoMensal({
@@ -71,6 +77,7 @@ export function HistoricoMensal({
   equipeFiltro: equipeFiltroExterno,
   onEquipeFiltroChange,
   mostrarFiltroEquipe = true,
+  janelaMovelMeses,
 }: HistoricoMensalProps) {
   const [equipeFiltroInterno, setEquipeFiltroInterno] = useState("todas");
   const [competenciaFiltro, setCompetenciaFiltro] = useState("todas");
@@ -160,8 +167,16 @@ export function HistoricoMensal({
         };
         atual.pontos.push(ponto);
         const valores = contagens(ponto);
-        atual.numerador += valores.numerador;
-        atual.denominador += valores.denominador;
+        if (janelaMovelMeses) {
+          // Os pontos chegam do mais novo para o mais antigo: vale o primeiro.
+          if (atual.pontos.length === 1) {
+            atual.numerador = valores.numerador;
+            atual.denominador = valores.denominador;
+          }
+        } else {
+          atual.numerador += valores.numerador;
+          atual.denominador += valores.denominador;
+        }
         mapa.set(chave, atual);
         return mapa;
       }, new Map<string, { equipe_nome?: string | null; equipe_ine?: string | null; trimestre: string; data: Date; numerador: number; denominador: number; unidade: NonNullable<SerieHistoricaPontoOut["unidade"]>; pontos: SerieHistoricaPontoOut[] }>())
@@ -224,8 +239,9 @@ export function HistoricoMensal({
               {titulo}
             </CardTitle>
             <p className="text-xs text-muted-foreground">
-              Valores separados por equipe e competência, com resumo acumulado
-              do quadrimestre.
+              {janelaMovelMeses
+                ? `Cada mês mostra o resultado dos últimos ${janelaMovelMeses} meses até ele, como no SISAB, com o resultado do quadrimestre no último mês.`
+                : "Valores separados por equipe e competência, com resumo acumulado do quadrimestre."}
             </p>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -359,7 +375,9 @@ export function HistoricoMensal({
             </table>
             <div className="border-t">
               <p className="px-4 py-3 text-xs font-semibold text-muted-foreground">
-                Resumo acumulado do quadrimestre
+                {janelaMovelMeses
+                  ? "Resultado do quadrimestre (último mês)"
+                  : "Resumo acumulado do quadrimestre"}
               </p>
               <table className="w-full min-w-[760px] text-xs">
                 <thead className="border-b bg-muted/20">
@@ -376,10 +394,10 @@ export function HistoricoMensal({
                       Quadrimestre
                     </th>
                     <th className="px-4 py-3 text-right font-medium">
-                      Numerador acumulado
+                      {janelaMovelMeses ? "Numerador" : "Numerador acumulado"}
                     </th>
                     <th className="px-4 py-3 text-right font-medium">
-                      Denominador acumulado
+                      {janelaMovelMeses ? "Denominador" : "Denominador acumulado"}
                     </th>
                     <th className="px-4 py-3 text-right font-medium">
                       Resultado
@@ -408,7 +426,8 @@ export function HistoricoMensal({
                         </>
                       ) : null}
                       <td className="px-4 py-3">
-                        Acumulado · {resumo.trimestre}
+                        {janelaMovelMeses ? "Último mês" : "Acumulado"} ·{" "}
+                        {resumo.trimestre}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">
                         {resumo.numerador.toLocaleString("pt-BR")}

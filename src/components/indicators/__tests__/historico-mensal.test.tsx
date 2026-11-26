@@ -109,5 +109,60 @@ describe("HistoricoMensal", () => {
     expect(resumo).toHaveTextContent("Regular");
     expect(resumo).not.toHaveTextContent("Bom");
   });
+
+  const pontoComContagem = (
+    data_referencia: string,
+    numerador: number,
+    denominador: number,
+  ): SerieHistoricaPontoOut => ({
+    ...ponto(data_referencia),
+    total_gestantes: denominador,
+    valor_total: (100 * numerador) / denominador,
+    praticas: [
+      {
+        pratica: "M2",
+        titulo: "Indicador",
+        total_gestantes: denominador,
+        total_cumprida: numerador,
+        percentual_cumprido: (100 * numerador) / denominador,
+      },
+    ],
+  });
+
+  it("sem janela móvel, o resumo do quadrimestre soma os meses", () => {
+    render(
+      <HistoricoMensal
+        pontos={[
+          pontoComContagem("2026-09-01", 10, 100),
+          pontoComContagem("2026-10-01", 30, 100),
+        ]}
+      />,
+    );
+
+    const resumo = screen.getByText(/Acumulado ·/).closest("tr") as HTMLElement;
+    expect(resumo).toHaveTextContent("40");
+    expect(resumo).toHaveTextContent("200");
+    expect(screen.getByText("Resumo acumulado do quadrimestre")).toBeInTheDocument();
+  });
+
+  it("com janela móvel, o resumo mostra o último mês e não soma janelas que se sobrepõem", () => {
+    render(
+      <HistoricoMensal
+        pontos={[
+          pontoComContagem("2026-09-01", 552, 103),
+          pontoComContagem("2026-10-01", 600, 110),
+        ]}
+        janelaMovelMeses={4}
+      />,
+    );
+
+    const resumo = screen.getByText(/Último mês ·/).closest("tr") as HTMLElement;
+    expect(resumo).toHaveTextContent("600");
+    expect(resumo).toHaveTextContent("110");
+    expect(resumo).not.toHaveTextContent("1.152"); // 552 + 600
+    expect(screen.getByText("Resultado do quadrimestre (último mês)")).toBeInTheDocument();
+    expect(screen.getByText(/últimos 4 meses até ele/)).toBeInTheDocument();
+    expect(screen.queryByText(/Numerador acumulado/)).not.toBeInTheDocument();
+  });
 });
 

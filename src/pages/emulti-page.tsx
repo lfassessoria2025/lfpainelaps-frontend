@@ -597,6 +597,7 @@ export function EmultiPage() {
               onEquipeFiltroChange={setEquipeFiltro}
               mostrarFiltroEquipe={false}
               titulo={`${indicador} · histórico mensal`}
+              janelaMovelMeses={4}
             />
           ) : (
             <Skeleton className="mt-4 h-48" />
