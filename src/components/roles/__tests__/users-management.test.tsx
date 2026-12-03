@@ -217,6 +217,39 @@ describe("UsersManagement — FLO-55", () => {
     }));
   });
 
+  it("permite salvar a lotação de um usuário que nunca teve nome", async () => {
+    // Em produção quase todos os usuários convidados não têm nome; o botão Salvar
+    // não pode depender dele.
+    const user = userEvent.setup();
+    mockedUsers.list.mockResolvedValue([
+      ...USERS.slice(0, 1),
+      { ...USERS[1], name: null },
+    ]);
+    mockedUsers.teamCatalog.mockResolvedValue({
+      prefeitura_id: 10,
+      teams: [
+        { key: "ine:1234567", name: "ESF Centro", ine: "1234567" },
+        { key: "ine:7654321", name: "ESF Norte", ine: "7654321" },
+      ],
+    });
+    render(<UsersManagement currentUserId={1} currentUserIsAdmin roles={ROLES} canAssignPrefeituras />);
+    await screen.findByText("ativa@example.test");
+
+    await user.click(screen.getByRole("button", { name: /Editar/ }));
+    await user.click(await screen.findByRole("checkbox", { name: /ESF Norte/ }));
+    const salvar = screen.getByRole("button", { name: "Salvar alterações" });
+    expect(salvar).toBeDisabled();
+    expect(screen.getByText(/Escreva o motivo/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Motivo da alteração"), "Atende duas equipes");
+    expect(salvar).toBeEnabled();
+    await user.click(salvar);
+
+    await waitFor(() => expect(mockedUsers.update).toHaveBeenCalledWith(2, {
+      access_scopes: [{ prefeitura_id: 10, all_teams: false, team_keys: ["ine:1234567", "ine:7654321"] }],
+      motivo: "Atende duas equipes",
+    }));
+  });
+
   it.each([
     ["Desativar Usuária Ativa", "Desativar e revogar sessões", mockedUsers.deactivate, 2],
     ["Reativar Usuária Inativa", "Reativar usuário", mockedUsers.reactivate, 4],

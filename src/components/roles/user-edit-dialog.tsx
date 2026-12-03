@@ -68,12 +68,16 @@ export function UserEditDialog({
   );
   const scopesChanged = canAssignPrefeituras
     && serializeScopes(scopes) !== serializeScopes(user?.access_scopes ?? []);
+  // O nome é opcional: quase todos os usuários convidados nunca tiveram nome e não
+  // podem ficar sem conseguir salvar a lotação por isso. Nome vazio não é alteração.
+  const nameChanged = Boolean(user && normalizedName && normalizedName !== (user.name ?? ""));
   const hasChanges = Boolean(
     user &&
-      (normalizedName !== (user.name ?? "") ||
+      (nameChanged ||
         (!user.is_admin && selectedRoleId !== user.role_id) ||
         scopesChanged),
   );
+  const motivoValido = motivo.trim().length >= 3;
 
   useEffect(() => {
     if (!open || !user) return;
@@ -90,8 +94,8 @@ export function UserEditDialog({
   }, [open, user]);
 
   async function handleSubmit() {
-    if (!user || !normalizedName || motivo.trim().length < 3) {
-      setError("Informe o nome e o motivo da alteração.");
+    if (!user || !motivoValido) {
+      setError("Informe o motivo da alteração.");
       return;
     }
     if (!hasChanges) {
@@ -106,7 +110,7 @@ export function UserEditDialog({
     setIsSubmitting(true);
     const payload: UserManagementUpdate = {
       motivo: motivo.trim(),
-      ...(normalizedName !== (user.name ?? "") ? { name: normalizedName } : {}),
+      ...(nameChanged ? { name: normalizedName } : {}),
       ...(!user.is_admin && selectedRoleId !== user.role_id ? { role_id: selectedRoleId } : {}),
       ...(scopesChanged ? { access_scopes: scopes } : {}),
     };
@@ -218,7 +222,13 @@ export function UserEditDialog({
                 aria-invalid={Boolean(error)}
                 placeholder="Ex.: mudança de função ou unidade"
               />
-              <FieldDescription>O motivo será registrado na auditoria.</FieldDescription>
+              <FieldDescription>
+                {!motivoValido
+                  ? "Escreva o motivo (mínimo 3 letras) para poder salvar. Ele fica registrado na auditoria."
+                  : !hasChanges
+                    ? "Faça uma alteração (cargo ou equipes) para poder salvar."
+                    : "O motivo será registrado na auditoria."}
+              </FieldDescription>
               {error ? <FieldError>{error}</FieldError> : null}
             </Field>
           </FieldGroup>
@@ -226,7 +236,7 @@ export function UserEditDialog({
 
         <DialogFooter className="mx-0 mb-0 rounded-b-xl px-6 py-4">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancelar</Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting || !normalizedName || motivo.trim().length < 3 || !hasChanges}>
+          <Button onClick={handleSubmit} disabled={isSubmitting || !motivoValido || !hasChanges}>
             {isSubmitting ? <Spinner data-icon="inline-start" /> : null}
             Salvar alterações
           </Button>
