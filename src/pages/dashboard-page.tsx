@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, BarChart3, Building2, Clock3, Loader2 } from "lucide-react";
+import { ArrowUpRight, BarChart3, Building2, Clock3, Loader2, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
+import { useCustosAcesso } from "@/hooks/use-custos-acesso";
 import { IMPORTACAO_STATUS_INFO } from "@/lib/importacao-status";
 import type { ImportacaoOut, PrefeituraOut } from "@/lib/api-types";
 import { ApiError } from "@/lib/http";
@@ -34,8 +35,12 @@ function latestImportOf(imports: ImportacaoOut[], prefeitura: PrefeituraOut) {
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const custosPermitido = useCustosAcesso();
   const displayName = user?.name?.trim() || user?.email?.split("@")[0] || "equipe";
   const shortcuts = OPERATION_SHORTCUTS.filter((shortcut) => temPermissao(user, shortcut.permission));
+  const shortcutItems = custosPermitido
+    ? [...shortcuts, { to: "/custos", title: "Custos e renovações", description: "Acompanhe despesas e vencimentos.", icon: Wallet }]
+    : shortcuts;
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const canViewImports = temPermissao(user, "dump.upload");
@@ -102,11 +107,11 @@ export function DashboardPage() {
         </Card>
         <Card className="animate-in fade-in slide-in-from-bottom-2 border-border/60 shadow-sm duration-500 [animation-delay:90ms]">
           <CardHeader className="flex-row items-center justify-between gap-3 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Indicadores liberados</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Áreas operacionais</CardTitle>
             <BarChart3 className="size-5 text-primary" />
           </CardHeader>
           <CardContent>
-            <strong className="text-3xl font-semibold tabular-nums">{shortcuts.length}</strong>
+            <strong className="text-3xl font-semibold tabular-nums">{shortcutItems.length}</strong>
             <p className="mt-1 text-xs text-muted-foreground">atalhos operacionais disponíveis</p>
           </CardContent>
         </Card>
@@ -141,11 +146,11 @@ export function DashboardPage() {
             <h2 id="acesso-rapido-titulo" className="text-lg font-semibold tracking-tight">Acesso rápido</h2>
             <p className="text-sm text-muted-foreground">Abra uma área operacional sem sobrecarregar o painel principal.</p>
           </div>
-          <Badge variant="secondary" className="hidden sm:inline-flex">{shortcuts.length} áreas disponíveis</Badge>
+          <Badge variant="secondary" className="hidden sm:inline-flex">{shortcutItems.length} áreas disponíveis</Badge>
         </div>
-        {shortcuts.length > 0 ? (
+        {shortcutItems.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {shortcuts.map((shortcut, index) => (
+            {shortcutItems.map((shortcut, index) => (
               <Link
                 key={shortcut.to}
                 to={shortcut.to}

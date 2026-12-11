@@ -1,5 +1,4 @@
 import { LayoutDashboard, PanelLeftClose, PanelLeftOpen, Wallet, type LucideIcon } from "lucide-react";
-import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -18,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/auth-context";
 import type { Permission } from "@/lib/api-types";
 import { temPermissao } from "@/lib/permissions";
-import { http } from "@/lib/http";
+import { useCustosAcesso } from "@/hooks/use-custos-acesso";
 import {
   ADMIN_NAVIGATION_ITEMS,
   ANALYTICS_PERMISSIONS,
@@ -73,16 +72,7 @@ export function AppSidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const { state } = useSidebar();
-  const [custosPermitido, setCustosPermitido] = useState(false);
-  useEffect(() => {
-    setCustosPermitido(false);
-    if (!user) return;
-    const controller = new AbortController();
-    void http.get<{ permitido: boolean }>("/custos/acesso", controller.signal)
-      .then((resposta) => setCustosPermitido(resposta.permitido))
-      .catch(() => setCustosPermitido(false));
-    return () => controller.abort();
-  }, [user]);
+  const custosPermitido = useCustosAcesso();
   const gruposVisiveis = GRUPOS.map((grupo) => ({
     ...grupo,
     items: grupo.items.filter((item) => temPermissao(user, item.permission ?? item.anyPermission)),
