@@ -27,6 +27,7 @@ const IndicadoresPage = lazy(() =>
   import("@/pages/indicadores-page").then((m) => ({ default: m.IndicadoresPage })),
 );
 const RolesPage = lazy(() => import("@/pages/roles-page").then((m) => ({ default: m.RolesPage })));
+const CustosPage = lazy(() => import("@/pages/custos-page").then((m) => ({ default: m.CustosPage })));
 const UsersPage = lazy(() => import("@/pages/users-page").then((m) => ({ default: m.UsersPage })));
 const PrefeiturasPage = lazy(() =>
   import("@/pages/prefeituras-page").then((m) => ({ default: m.PrefeiturasPage })),
@@ -109,6 +110,7 @@ function App() {
               <Route path="/" element={<DashboardPage />} />
               <Route path="/indicadores" element={<IndicadoresPage />} />
               <Route path="/cargos" element={<RolesPage />} />
+              <Route path="/custos" element={<CustosPage />} />
               <Route path="/usuarios" element={<UsersPage />} />
               <Route path="/prefeituras" element={<PrefeiturasPage />} />
               <Route path="/importacoes" element={<ImportacoesPage />} />

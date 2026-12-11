@@ -1,4 +1,5 @@
-import { LayoutDashboard, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, PanelLeftClose, PanelLeftOpen, Wallet, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/auth-context";
 import type { Permission } from "@/lib/api-types";
 import { temPermissao } from "@/lib/permissions";
+import { http } from "@/lib/http";
 import {
   ADMIN_NAVIGATION_ITEMS,
   ANALYTICS_PERMISSIONS,
@@ -71,6 +73,16 @@ export function AppSidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const { state } = useSidebar();
+  const [custosPermitido, setCustosPermitido] = useState(false);
+  useEffect(() => {
+    setCustosPermitido(false);
+    if (!user) return;
+    const controller = new AbortController();
+    void http.get<{ permitido: boolean }>("/custos/acesso", controller.signal)
+      .then((resposta) => setCustosPermitido(resposta.permitido))
+      .catch(() => setCustosPermitido(false));
+    return () => controller.abort();
+  }, [user]);
   const gruposVisiveis = GRUPOS.map((grupo) => ({
     ...grupo,
     items: grupo.items.filter((item) => temPermissao(user, item.permission ?? item.anyPermission)),
@@ -104,6 +116,7 @@ export function AppSidebar() {
                 item={PAINEL_ITEM}
                 isActive={isItemAtivo(location.pathname, PAINEL_ITEM.to)}
               />
+              {custosPermitido && <NavItemButton item={{ to: "/custos", label: "Custos e renovações", icon: Wallet }} isActive={isItemAtivo(location.pathname, "/custos")} />}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
